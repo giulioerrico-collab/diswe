@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temporal Effort Discounting Task</title>
+    <link href="https://unpkg.com/jspsych@7.3.3/dist/jspsych.css" rel="stylesheet" type="text/css" />
+    <style>
+        /* ===== LAYOUT ===== */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef1f5;
+            color: #2c2c2c;
+            margin: 0;
+            padding: 0;
+        }
+        #jspsych-target {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 30px 40px;
+            background-color: #ffffff;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.08);
+        }
+
+        /* ===== TYPOGRAPHY ===== */
+        h1, h2, h3 { color: #1a1a2e; }
+        .center-text { text-align: center; }
+        .small-text { font-size: 0.85em; color: #666; }
+
+        /* ===== BUTTONS ===== */
+        .jspsych-btn {
+            font-size: 17px;
+            padding: 14px 32px;
+            margin: 10px;
+            cursor: pointer;
+            border: 2px solid #3a3a5c;
+            border-radius: 8px;
+            background-color: #f4f4f8;
+            transition: all 0.15s ease;
+            font-family: inherit;
+        }
+        .jspsych-btn:hover {
+            background-color: #3a3a5c;
+            color: #fff;
+        }
+
+        /* ===== CUSTOM BUTTON (for form pages) ===== */
+        .custom-btn {
+            font-size: 17px;
+            padding: 14px 32px;
+            margin: 12px auto;
+            display: block;
+            cursor: pointer;
+            border: 2px solid #3a6b35;
+            border-radius: 8px;
+            background-color: #4a8a3f;
+            color: #fff;
+            transition: all 0.15s ease;
+            font-family: inherit;
+        }
+        .custom-btn:hover {
+            background-color: #3a6b35;
+        }
+
+        /* ===== FORM ELEMENTS ===== */
+        .form-group {
+            margin: 18px 0;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            max-width: 320px;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #bbb;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4a8a3f;
+            box-shadow: 0 0 4px rgba(74,138,63,0.3);
+        }
+        .required-star { color: #c0392b; }
+
+        /* ===== RATING PAGES ===== */
+        .rating-container { text-align: left; }
+        .activity-info-box {
+            background-color: #eef5ff;
+            padding: 18px 22px;
+            border-radius: 10px;
+            margin-bottom: 24px;
+            border-left: 5px solid #3a6baa;
+        }
+        .activity-info-box h3 { margin-top: 0; color: #2a5a8a; }
+        .activity-info-box .examples {
+            font-style: italic;
+            color: #555;
+            font-size: 0.92em;
+        }
+        .slider-row {
+            margin: 22px 0;
+            padding: 10px 0;
+        }
+        .slider-row label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+        .slider-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .slider-wrap input[type="range"] {
+            flex: 1;
+            height: 10px;
+            cursor: pointer;
+        }
+        .slider-val {
+            min-width: 38px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 20px;
+            color: #3a6b35;
+        }
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        /* ===== CHOICE DISPLAY ===== */
+        .choice-container {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            gap: 24px;
+            margin: 28px 0;
+        }
+        .choice-option {
+            flex: 1;
+            max-width: 320px;
+            padding: 24px 18px;
+            border: 2px solid #ccc;
+            border-radius: 12px;
+            text-align: center;
+            background-color: #fafbfc;
+            transition: border-color 0.15s;
+        }
+        .choice-option:hover { border-color: #3a6baa; }
+        .choice-vs {
+            display: flex;
+            align-items: center;
+            font-size: 26px;
+            font-weight: 700;
+            color: #aaa;
+        }
+        .choice-label {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-bottom: 8px;
+        }
+        .choice-time {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2a5a8a;
+        }
+        .choice-minutes {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin: 6px 0;
+        }
+        .choice-activity {
+            font-size: 13px;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        /* ===== ATTENTION CHECK ===== */
+        .attention-box {
+            background-color: #fff8e1;
+            border: 3px solid #f9a825;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-weight: 600;
+            font-size: 17px;
+            color: #5d4037;
+        }
+
+        /* ===== VALIDATION MESSAGE ===== */
+        .val-msg {
+            color: #c0392b;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* ===== DOWNLOAD SECTION ===== */
+        .download-section { text-align: center; margin: 24px 0; }
+        .download-btn {
+            display: inline-block;
+            padding: 16px 36px;
+            margin: 10px;
+            font-size: 17px;
+            background-color: #2a5a8a;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background-color 0.15s;
+        }
+        .download-btn:hover { background-color: #1a4060; }
+
+        /* ===== CONSENT ===== */
+        .consent-text {
+            text-align: left;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        /* ===== PROGRESS BAR OVERRIDE ===== */
+        #jspsych-progressbar-container {
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            height: 12px;
+            margin-bottom: 20px;
+        }
+        #jspsych-progressbar-fill {
+            background-color: #4a8a3f;
+            height: 12px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- jsPsych core -->
+<script src="https://unpkg.com/jspsych@7.3.3/dist/jspsych.js"></script>
+<!-- Plugins -->
+<script src="https://unpkg.com/@jspsych/plugin-html-button-response@1.1.3/dist/index.js"></script>
+<script src="https://unpkg.com/@jspsych/plugin-call-function@1.1.1/dist/index.js"></script>
+
+<script>
+/* ================================================================
+ *  TEMPORAL EFFORT DISCOUNTING TASK
+ *  Should vs Want – within-subject – staircase titration
+ *  jsPsych 7.3 | Single-file | No backend
+ * ================================================================ */
+
+/* ------------------------------------------------------------------
+ *  1. CONFIGURATION  (easy to modify)
+ * ------------------------------------------------------------------ */
+const CONFIG = {
+    baselineMinutes: 20,       // immediate option always = 20 min
+    minFutureMinutes: 1,       // lower clamp for staircase
+    maxFutureMinutes: 80,      // upper clamp for staircase
+    initialStep: 20,           // first staircase step
+    staircaseTrials: 5,        // trials per staircase
+    delays: [
+        { code: '1day',    label: '1 giorno' },
+        { code: '1week',   label: '1 settimana' },
+        { code: '1month',  label: '1 mese' },
+        { code: '6months', label: '6 mesi' },
+        { code: '12months',label: '12 mesi' }
+    ]
+};
+
+/* ------------------------------------------------------------------
+ *  2. ACTIVITY FAMILIES
+ * ------------------------------------------------------------------ */
+const FAMILIES = [
+    {
+        id: 'f1',
+        should: {
+            title: 'Pianificare attività pratiche necessarie della prossima settimana',
+            description: 'Immagina di dover dedicare del tempo a organizzare attività necessarie dei prossimi giorni, decidendo cosa fare prima, cosa dopo, quali cose hanno priorità e come distribuire gli impegni nel tempo.',
+            examples: ['decidere l\'ordine delle cose da fare', 'distribuire impegni e scadenze nell\'agenda', 'organizzare incombenze necessarie']
+        },
+        want: {
+            title: 'Pianificare un\'attività o progetto personale desiderabile',
+            description: 'Immagina di dover dedicare del tempo a organizzare qualcosa che ti interessa davvero, decidendo priorità, passaggi principali e come distribuire il tempo per portarlo avanti.',
+            examples: ['organizzare un progetto personale', 'pianificare qualcosa che desideri realizzare', 'strutturare i passaggi di un\'attività significativa']
+        }
+    },
+    {
+        id: 'f2',
+        should: {
+            title: 'Leggere e sintetizzare informazioni pratiche utili ma poco piacevoli',
+            description: 'Immagina di dover dedicare del tempo a leggere con attenzione informazioni pratiche che servono a capire qualcosa di utile o necessario, e a riassumerne i punti principali.',
+            examples: ['leggere informazioni necessarie', 'leggere materiale pratico utile ma poco interessante', 'sintetizzare istruzioni o informazioni organizzative']
+        },
+        want: {
+            title: 'Leggere e sintetizzare informazioni su un tema che ti interessa molto',
+            description: 'Immagina di dover dedicare del tempo a leggere con attenzione contenuti su un argomento che trovi interessante e stimolante, e a riassumerne i punti principali.',
+            examples: ['approfondire un tema che ti incuriosisce', 'leggere qualcosa che ti piace capire meglio', 'sintetizzare i punti chiave di un argomento di interesse']
+        }
+    },
+    {
+        id: 'f3',
+        should: {
+            title: 'Cercare informazioni per risolvere una questione pratica necessaria',
+            description: 'Immagina di dover dedicare del tempo a cercare e confrontare informazioni per affrontare una questione pratica utile o necessaria, anche se non particolarmente piacevole.',
+            examples: ['gestire una scadenza o una pratica', 'confrontare opzioni per risolvere un problema concreto', 'raccogliere dati per una decisione necessaria']
+        },
+        want: {
+            title: 'Cercare informazioni su qualcosa che ti interessa o vuoi realizzare',
+            description: 'Immagina di dover dedicare del tempo a cercare e confrontare informazioni su qualcosa che ti interessa davvero o che vorresti realizzare.',
+            examples: ['informarti su qualcosa che desideri fare', 'confrontare possibilità legate a un interesse personale', 'raccogliere informazioni per un progetto o esperienza che ti attrae']
+        }
+    }
+];
+
+/* ------------------------------------------------------------------
+ *  3. GLOBAL STATE
+ * ------------------------------------------------------------------ */
+let participantId   = '';
+let participantAge  = '';
+let participantGender = '';
+let blockOrder      = [];           // e.g. ['should','want'] or ['want','should']
+let selectedFamilyId = '';
+let selectedShould  = null;         // reference to should object
+let selectedWant    = null;         // reference to want object
+const ratingData    = {};           // key = 'f1_should', value = {effort,utility,pleasantness,realism}
+const staircaseState   = {};        // key = 'should_1day', value = {futureMinutes, step}
+const staircaseResults = {};        // key = 'should_1day', value = {indifference_point, acceptance_ratio}
+let attentionCheckCorrect = false;
+let experimentStartTime  = Date.now();
+let experimentEndTime    = null;
+
+/* ------------------------------------------------------------------
+ *  4. HELPER FUNCTIONS
+ * ------------------------------------------------------------------ */
+
+/** Generate a random 8-char alphanumeric ID */
+function generateParticipantId() {
+    return 'P' + Math.random().toString(36).substring(2, 10).toUpperCase();
+}
+
+/** Compute QC for a family based on stored ratingData */
+function computeQC(familyId) {
+    const sKey = familyId + '_should';
+    const wKey = familyId + '_want';
+    const s = ratingData[sKey];
+    const w = ratingData[wKey];
+    if (!s || !w) return -Infinity;
+
+    const QS = s.effort + s.utility + s.realism - s.pleasantness;
+    const QW = w.effort + w.pleasantness + w.realism - w.utility;
+    const QC = QS + QW - Math.abs(s.effort - w.effort);
+    return QC;
+}
+
+/** Select best family based on rating criteria; fallback to f1 */
+function selectBestFamily() {
+    let bestId = 'f1';
+    let bestQC = -Infinity;
+    let found = false;
+
+    for (const fam of FAMILIES) {
+        const sKey = fam.id + '_should';
+        const wKey = fam.id + '_want';
+        const s = ratingData[sKey];
+        const w = ratingData[wKey];
+        if (!s || !w) continue;
+
+        // Check minimum criteria
+        const criteriaMet =
+            s.effort >= 50 &&
+            w.effort >= 50 &&
+            s.realism >= 50 &&
+            w.realism >= 50 &&
+            s.utility > w.utility &&
+            w.pleasantness > s.pleasantness;
+
+        if (criteriaMet) {
+            const qc = computeQC(fam.id);
+            if (qc > bestQC) {
+                bestQC = qc;
+                bestId = fam.id;
+                found = true;
+            }
+        }
+    }
+
+    // Fallback: if no family meets criteria, use f1
+    if (!found) {
+        bestId = 'f1';
+    }
+
+    // Set global references
+    selectedFamilyId = bestId;
+    const chosenFamily = FAMILIES.find(f => f.id === bestId);
+    selectedShould = chosenFamily.should;
+    selectedWant   = chosenFamily.want;
+}
+
+/** Build rating HTML for one activity */
+function buildRatingHTML(activity) {
+    return `
+    <div class="rating-container">
+        <div class="activity-info-box">
+            <h3>${activity.title}</h3>
+            <p>${activity.description}</p>
+            <p class="examples">Esempi: ${activity.examples.join('; ')}</p>
+        </div>
+        <p style="margin-bottom:16px;">Per ciascuna delle seguenti domande, sposta il cursore per indicare la tua risposta (da 0 a 100).</p>
+
+        <div class="slider-row">
+            <label>1. Quanto ti sembrerebbe <strong>mentalmente impegnativa</strong> questa attività?</label>
+            <div class="slider-wrap">
+                <input type="range" name="effort" min="0" max="100" value="50" class="rating-slider">
+                <span class="slider-val">50</span>
+            </div>
+            <div class="slider-labels"><span>Per niente</span><span>Moltissimo</span></div>
+        </div>
+
+        <div class="slider-row">
+            <label>2. Quanto ti sembrerebbe <strong>doverosa o utile</strong> questa attività?</label>
+            <div class="slider-wrap">
+                <input type="range" name="utility" min="0" max="100" value="50" class="rating-slider">
+                <span class="slider-val">50</span>
+            </div>
+            <div class="slider-labels"><span>Per niente</span><span>Moltissimo</span></div>
+        </div>
+
+        <div class="slider-row">
+            <label>3. Quanto ti sembrerebbe <strong>piacevole o desiderabile</strong> questa attività?</label>
+            <div class="slider-wrap">
+                <input type="range" name="pleasantness" min="0" max="100" value="50" class="rating-slider">
+                <span class="slider-val">50</span>
+            </div>
+            <div class="slider-labels"><span>Per niente</span><span>Moltissimo</span></div>
+        </div>
+
+        <div class="slider-row">
+            <label>4. Quanto ti sembrerebbe <strong>realistica per te</strong> questa attività?</label>
+            <div class="slider-wrap">
+                <input type="range" name="realism" min="0" max="100" value="50" class="rating-slider">
+                <span class="slider-val">50</span>
+            </div>
+            <div class="slider-labels"><span>Per niente</span><span>Moltissimo</span></div>
+        </div>
+
+        <button id="rating-continue-btn" class="custom-btn">Continua</button>
+        <p class="val-msg" id="rating-val-msg">Per favore, sposta ogni cursore prima di proseguire.</p>
+    </div>`;
+}
+
+/** Build choice HTML for a decision trial */
+function buildChoiceHTML(activityTitle, delayLabel, futureMinutes) {
+    const fMin = Math.round(futureMinutes * 100) / 100; // avoid long decimals
+    return `
+    <div class="choice-container">
+        <div class="choice-option">
+            <div class="choice-label">Opzione A</div>
+            <div class="choice-time">Dedicare <strong>adesso</strong></div>
+            <div class="choice-minutes">${CONFIG.baselineMinutes} minuti</div>
+            <div class="choice-activity">a <em>${activityTitle}</em></div>
+        </div>
+        <div class="choice-vs">VS</div>
+        <div class="choice-option">
+            <div class="choice-label">Opzione B</div>
+            <div class="choice-time">Dedicare tra <strong>${delayLabel}</strong></div>
+            <div class="choice-minutes">${fMin} minuti</div>
+            <div class="choice-activity">a <em>${activityTitle}</em></div>
+        </div>
+    </div>`;
+}
+
+/** Trigger browser download of a Blob */
+function downloadFile(content, filename, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+/** Prepare common data for export */
+function getExportData() {
+    if (!experimentEndTime) experimentEndTime = Date.now();
+    return jsPsych.data.get().values();
+}
+
+/** Download JSON export */
+function downloadJSON() {
+    const allData = getExportData();
+    const jsonData = {
+        participant_id: participantId,
+        age: participantAge,
+        gender: participantGender,
+        block_order: blockOrder,
+        selected_family: selectedFamilyId,
+        selected_should_title: selectedShould ? selectedShould.title : '',
+        selected_should_description: selectedShould ? selectedShould.description : '',
+        selected_want_title: selectedWant ? selectedWant.title : '',
+        selected_want_description: selectedWant ? selectedWant.description : '',
+        ratings: ratingData,
+        staircase_results: staircaseResults,
+        attention_check_correct: attentionCheckCorrect,
+        start_time: new Date(experimentStartTime).toISOString(),
+        end_time: new Date(experimentEndTime).toISOString(),
+        duration_ms: experimentEndTime - experimentStartTime,
+        trials: allData
+    };
+    downloadFile(
+        JSON.stringify(jsonData, null, 2),
+        'temporal_effort_discounting_' + participantId + '.json',
+        'application/json'
+    );
+}
+
+/** Download CSV export */
+function downloadCSV() {
+    const allData = getExportData();
+
+    // ---- CSV (decision trials + summary) ----
+    const decisionTrials = allData.filter(d => d.trial_type === 'decision');
+    const attnTrials     = allData.filter(d => d.trial_type === 'attention_check');
+
+    const headers = [
+        'participant_id','age','gender','block_order','selected_family',
+        'selected_should_title','selected_want_title',
+        'block_type','delay_label','delay_code','staircase_trial_index',
+        'future_minutes_presented','step_size','choice','choice_rt',
+        'selected_activity_title','attention_correct','indifference_point','acceptance_ratio'
+    ];
+
+    const rows = decisionTrials.map(t => {
+        const sKey = t.block_type + '_' + t.delay_code;
+        const res = staircaseResults[sKey] || {};
+        return [
+            csvCell(participantId),
+            csvCell(participantAge),
+            csvCell(participantGender),
+            csvCell(blockOrder.join('-')),
+            csvCell(selectedFamilyId),
+            csvCell(selectedShould ? selectedShould.title : ''),
+            csvCell(selectedWant ? selectedWant.title : ''),
+            csvCell(t.block_type),
+            csvCell(t.delay_label),
+            csvCell(t.delay_code),
+            t.staircase_trial_index,
+            t.future_minutes_presented,
+            t.step_size,
+            csvCell(t.choice),
+            t.choice_rt,
+            csvCell(t.selected_activity_title || ''),
+            '',  // attention_correct (blank for decision trials)
+            res.indifference_point !== undefined ? res.indifference_point : '',
+            res.acceptance_ratio !== undefined ? res.acceptance_ratio : ''
+        ].join(',');
+    });
+
+    // Add attention check row(s)
+    attnTrials.forEach(t => {
+        const row = Array(headers.length).fill('');
+        row[0] = csvCell(participantId);
+        row[1] = csvCell(participantAge);
+        row[2] = csvCell(participantGender);
+        row[3] = csvCell(blockOrder.join('-'));
+        row[4] = csvCell(selectedFamilyId);
+        row[5] = csvCell(selectedShould ? selectedShould.title : '');
+        row[6] = csvCell(selectedWant ? selectedWant.title : '');
+        row[7] = csvCell('ATTENTION_CHECK');
+        row[16] = csvCell(t.attention_correct ? 'correct' : 'incorrect');  // attention_correct column
+        rows.push(row.join(','));
+    });
+
+    const csvContent = headers.join(',') + '\n' + rows.join('\n');
+    downloadFile(
+        csvContent,
+        'temporal_effort_discounting_' + participantId + '.csv',
+        'text/csv'
+    );
+}
+
+/** Escape a string for CSV */
+function csvCell(val) {
+    if (val === null || val === undefined) return '""';
+    const s = String(val);
+    if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+        return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return '"' + s + '"';
+}
+
+/* ------------------------------------------------------------------
+ *  5. CREATE JSPSYCH INSTANCE
+ * ------------------------------------------------------------------ */
+const jsPsych = initJsPsych({
+    on_finish: function() {
+        // will show download screen in the last timeline node
+    },
+    show_progress_bar: true,
+    auto_update_progress_bar: true
+});
+
+/* ------------------------------------------------------------------
+ *  6. BUILD TIMELINE
+ * ------------------------------------------------------------------ */
+const timeline = [];
+
+/* ---- 6a. WELCOME ---- */
+timeline.push({
+    type: jsPsychHtmlButtonResponse,
+    stimulus: `
+        <h1 style="text-align:center;">Benvenuto/a</h1>
+        <p style="text-align:center; font-size:17px; line-height:1.6;">
+            Questo studio esplora come le persone prendono decisioni riguardo al tempo
+            da dedicare ad attività che richiedono sforzo mentale.<br>
+            L'esperimento dura circa 15-20 minuti.<br><br>
+            Non ci sono risposte giuste o sbagliate: rispondi in modo sincero.
+        </p>`,
+    choices: ['Inizia']
+});
+
+/* ---- 6b. CONSENT ---- */
+timeline.push({
+    type: jsPsychHtmlButtonResponse,
+    stimulus: `
+        <h2 style="text-align:center;">Consenso Informato</h2>
+        <div class="consent-text">
+            <p>Questo esperimento è condotto nell'ambito di una ricerca psicologica sulle
+            decisioni temporali e lo sforzo cognitivo. La partecipazione è volontaria e
+            anonima.</p>
+            <p><strong>Procedura:</strong> Ti sarà chiesto di valutare alcune attività
+            cognitive e poi di compiere una serie di scelte tra opzioni temporali diverse.
+            Non ci sono compiti di performance: si tratta solo di esprimere le tue preferenze.</p>
+            <p><strong>Dati raccolti:</strong> Le tue risposte, i tempi di reazione e dati
+            demografici minimi (età, genere). Nessun dato identificativo è raccolto a meno
+            che tu non inserisca volontariamente un ID partecipante.</p>
+            <p><strong>Archiviazione:</strong> I dati sono salvati localmente nel tuo browser
+            e scaricati in formato anonimo. Non viene inviato nulla a server esterni.</p>
+            <p><strong>Rinuncia:</strong> Puoi interrompere in qualsiasi momento chiudendo
+            la pagina del browser, senza conseguenze.</p>
+            <p>Se hai domande, contatta il ricercatore responsabile prima di procedere.</p>
+        </div>`,
+    choices: ['Accetto di partecipare', 'Non accetto'],
+    on_finish: function(data) {
+        if (data.response === 1) {
+            jsPsych.endExperiment('Grazie per il tuo tempo. L\'esperimento è stato interrotto.');
+        }
+        data.trial_type = 'consent';
+    }
+});
+
+/* ---- 6c. DEMOGRAPHICS ---- */
+timeline.push({
+    type: jsPsychHtmlButtonResponse,
+    stimulus: function() {
+        return `
+        <h2 style="text-align:center;">Informazioni Personali</h2>
+        <div class="form-group">
+            <label>ID Partecipante <span class="small-text">(opzionale – lascia vuoto per auto-generazione)</span>:</label>
+            <input type="text" id="p_id" placeholder="Es. P001">
+        </div>
+        <div class="form-group">
+            <label>Età <span class="required-star">*</span>:</label>
+            <input type="number" id="p_age" min="18" max="99" placeholder="18-99">
+        </div>
+        <div class="form-group">
+            <label>Genere <span class="required-star">*</span>:</label>
+            <select id="p_gender">
+                <option value="">-- Seleziona --</option>
+                <option value="M">Maschile</option>
+                <option value="F">Femminile</option>
+                <option value="NB">Non binario</option>
+                <option value="O">Altro</option>
+                <option value="P">Preferisco non rispondere</option>
+            </select>
+        </div>
+        <p class="val-msg" id="demo-val-msg">Per favore, compila i campi obbligatori (età e genere).</p>
+        <button id="demo-continue-btn" class="custom-btn">Continua</button>`;
+    },
+    choices: [],  // no built-in buttons; we use custom
+    on_load: function() {
+        document.getElementById('demo-continue-btn').addEventListener('click', function() {
+            const ageVal = document.getElementById('p_age').value;
+            const genVal = document.getElementById('p_gender').value;
+            if (!ageVal || !genVal) {
+                document.getElementById('demo-val-msg').style.display = 'block';
+                return;
+            }
+            participantId    = document.getElementById('p_id').value.trim() || generateParticipantId();
+            participantAge   = parseInt(ageVal);
+            participantGender = genVal;
+            jsPsych.finishTrial({
+                trial_type: 'demographics',
+                participant_id: participantId,
+                age: participantAge,
+                gender: participantGender
+            });
+        });
+    }
+});
+
+/* ---- 6d. RATING INSTRUCTIONS ---- */
+timeline.push({
+    type: jsPsychHtmlButtonResponse,
+    stimulus: `
+        <h2 style="text-align:center;">Valutazione delle Attività</h2>
+        <p style="line-height:1.7;">
+            Nella prossima sezione ti verranno presentate diverse attività cognitive.
+            Per ciascuna, ti chiederemo di valutare quattro aspetti su una scala da 0 a 100.
+        </p>
+        <p style="line-height:1.7;">
+            Non ci sono risposte giuste o sbagliate: rispondi in base a come ti sembrerebbe
+            realmente svolgere quell'attività. Leggi con attenzione la descrizione e poi
+            sposta ogni cursore per indicare la tua risposta.
+        </p>`,
+    choices: ['Continua']
+});
+
+/* ---- 6e. RATING PAGES (6 activities, shuffled) ---- */
+const ratingActivities = [];
+FAMILIES.forEach(function(fam) {
+    ratingActivities.push({
+        familyId: fam.id,
+        type: 'should',
+        key: fam.id + '_should',
+        title: fam.should.title,
+        description: fam.should.description,
+        examples: fam.should.examples
+    });
+    ratingActivities.push({
+        familyId: fam.id,
+        type: 'want',
+        key: fam.id + '_want',
+        title: fam.want.title,
+        description: fam.want.description,
+        examples: fam.want.examples
+    });
+});
+jsPsych.randomization.shuffle(ratingActivities);
+
+ratingActivities.forEach(function(activity) {
+    timeline.push({
+        type: jsPsychHtmlButtonResponse,
+        stimulus: function() {
+            // activity is captured by closure (const in forEach)
+            return buildRatingHTML(activity);
+        },
+        choices: [],
+        on_load: function() {
+            // Update slider value displays
+            const sliders = document.querySelectorAll('.rating-slider');
+            sliders.forEach(function(slider) {
+                slider.addEventListener('input', function() {
+                    this.parentElement.querySelector('.slider-val').textContent = this.value;
+                });
+            });
+            // Continue button with validation
+            document.getElementById('rating-continue-btn').addEventListener('click', function() {
+                // Check all sliders have been touched (moved from default)
+                const allSliders = document.querySelectorAll('.rating-slider');
+                let allTouched = true;
+                allSliders.forEach(function(s) {
+                    // Mark as touched on any input event
+                    if (!s.dataset.touched) allTouched = false;
+                });
+                if (!allTouched) {
+                    document.getElementById('rating-val-msg').style.display = 'block';
+                    return;
+                }
+                // Collect values
+                const effort       = parseInt(document.querySelector('[name="effort"]').value);
+                const utility      = parseInt(document.querySelector('[name="utility"]').value);
+                const pleasantness = parseInt(document.querySelector('[name="pleasantness"]').value);
+                const realism      = parseInt(document.querySelector('[name="realism"]').value);
+                ratingData[activity.key] = { effort: effort, utility: utility, pleasantness: pleasantness, realism: realism };
+                jsPsych.finishTrial({
+                    trial_type: 'rating',
+                    activity_key: activity.key,
+                    effort: effort,
+                    utility: utility,
+                    pleasantness: pleasantness,
+                    realism: realism
+                });
+            });
+            // Mark sliders as touched when user interacts
+            document.querySelectorAll('.rating-slider').forEach(function(s) {
+                s.addEventListener('input', function() {
+                    this.dataset.touched = 'true';
+                });
+            });
+        }
+    });
+});
+
+/* ---- 6f. SELECTION LOGIC ---- */
+timeline.push({
+    type: jsPsychCallFunction,
+    func: function() {
+        selectBestFamily();
+        return {
+            selected_family: selectedFamilyId,
+            selected_should_title: selectedShould.title,
+            selected_want_title: selectedWant.title
+        };
+    }
+});
+
+/* ---- 6g. SELECTION INFO SCREEN ---- */
+timeline.push({
+    type: jsPsychHtmlButtonResponse,
+    stimulus: function() {
+        return `
+        <h2 style="text-align:center;">Attività Selezionate</h2>
+        <p style="line-height:1.7;">
+            In base alle tue risposte, il sistema ha selezionato due attività che
+            verranno utilizzate nella fase successiva dell'esperimento:
+        </p>
+        <div style="margin:20px 0;">
+            <div style="background:#eef5ff; padding:16px; border-radius:8px; border-left:5px solid #2a5a8a; margin-bottom:14px;">
+                <strong>Attività doverosa/utile:</strong><br>
+                <em>${selectedShould.title}</em>
+            </div>
+            <div style="background:#fff5ee; padding:16px; border-radius:8px; border-left:5px solid #c0762a; margin-bottom:14px;">
+                <strong>Attività interessante/desiderabile:</strong><br>
+                <em>${selectedWant.title}</em>
+            </div>
+        </div>
+        <p style="line-height:1.7;">
+            Da questo momento, tutte le scelte riguarderanno queste due attività.
+            Continua per leggere le istruzioni del compito decisionale.
+        </p>`;
+    },
+    choices: ['Continua']
+});
+
+/* ---- 6h. DECISION INSTRUCTIONS ---- */
+timeline.push({
+    type: jsPsychHtmlButtonResponse,
+    stimulus: `
+        <h2 style="text-align:center;">Istruzioni per il Compito Decisionale</h2>
+        <p style="line-height:1.7;">
+            In questa fase, ti verrà chiesto di scegliere tra due opzioni temporali
+            per la stessa attività.
+        </p>
+        <p style="line-height:1.7;">
+            <strong>Opzione A:</strong> Dedicare <strong>adesso 20 minuti</strong> all'attività.<br>
+            <strong>Opzione B:</strong> Dedicare tra un certo periodo di tempo (ad esempio tra 1 giorno,
+            1 settimana, ecc.) un numero variabile di <strong>minuti</strong> all'attività.
+        </p>
+        <p style="line-height:1.7;">
+            Per ogni prova, seleziona l'opzione che preferisci cliccando sul pulsante
+            corrispondente. Non ci sono risposte giuste o sbagliate: scegli ciò che
+            preferisci in base alla tua reale disposizione.
+        </p>
+        <p style="line-height:1.7;">
+            Il compito è diviso in due blocchi: uno per l'attività doverosa e uno per
+            l'attività desiderabile. L'ordine dei blocchi è casuale.
+        </p>
+        <p style="line-height:1.7; font-weight:600;">
+            Rispondi in modo sincero e rapido, senza pensarci troppo a lungo.
+        </p>`,
+    choices: ['Ho capito, inizio']
+});
+
+/* ---- 6i. DECISION BLOCKS (randomised order) ---- */
+blockOrder = jsPsych.randomization.shuffle(['should', 'want']);
+
+// Attention check inserted after 2nd staircase in the first block
+let attnInserted = false;
+
+blockOrder.forEach(function(blockType, blockIdx) {
+    const shuffledDelays = jsPsych.randomization.shuffle([...CONFIG.delays]);
+
+    // Block header
+    const blockLabel = blockType === 'should'
+        ? 'Attività Doverosa/Utile'
+        : 'Attività Desiderabile/Interessante';
+    timeline.push({
+        type: jsPsychHtmlButtonResponse,
+        stimulus: function() {
+            const act = blockType === 'should' ? selectedShould : selectedWant;
+            return `
+            <h2 style="text-align:center;">Blocco: ${blockLabel}</h2>
+            <p style="text-align:center; line-height:1.6;">
+                In questo blocco, tutte le scelte riguardano:<br>
+                <strong><em>${act.title}</em></strong>
+            </p>`;
+        },
+        choices: ['Continua']
+    });
+
+    shuffledDelays.forEach(function(delay, delayIdx) {
+        const sKey = blockType + '_' + delay.code;
+
+        // Initialise staircase state
+        staircaseState[sKey] = {
+            futureMinutes: CONFIG.baselineMinutes,
+            step: CONFIG.initialStep
+        };
+
+        // 5 staircase trials
+        for (let i = 0; i < CONFIG.staircaseTrials; i++) {
+            // Capture loop variables for closures
+            (function(bt, dl, sk, trialIdx) {
+                timeline.push({
+                    type: jsPsychHtmlButtonResponse,
+                    stimulus: function() {
+                        const state = staircaseState[sk];
+                        const actTitle = bt === 'should' ? selectedShould.title : selectedWant.title;
+                        return buildChoiceHTML(actTitle, dl.label, state.futureMinutes);
+                    },
+                    choices: [
+                        'Adesso ' + CONFIG.baselineMinutes + ' min',
+                        'Tra ' + dl.label
+                    ],
+                    data: {
+                        trial_type: 'decision',
+                        block_type: bt,
+                        delay_label: dl.label,
+                        delay_code: dl.code,
+                        staircase_trial_index: trialIdx
+                    },
+                    on_finish: function(data) {
+                        const state = staircaseState[sk];
+                        // Record what was presented (before update)
+                        data.future_minutes_presented = state.futureMinutes;
+                        data.step_size = state.step;
+                        data.choice = data.response === 0 ? 'immediate' : 'deferred';
+                        data.choice_rt = data.rt;
+                        data.selected_activity_title = bt === 'should' ? selectedShould.title : selectedWant.title;
+
+                        // Update staircase
+                        if (data.response === 1) {
+                            state.futureMinutes += state.step;
+                        } else {
+                            state.futureMinutes -= state.step;
+                        }
+                        state.futureMinutes = Math.max(
+                            CONFIG.minFutureMinutes,
+                            Math.min(CONFIG.maxFutureMinutes, state.futureMinutes)
+                        );
+                        state.step = state.step / 2;
+
+                        // If last trial of staircase, save results
+                        if (trialIdx === CONFIG.staircaseTrials - 1) {
+                            staircaseResults[sk] = {
+                                indifference_point: state.futureMinutes,
+                                acceptance_ratio: state.futureMinutes / CONFIG.baselineMinutes
+                            };
+                        }
+                    }
+                });
+            })(blockType, delay, sKey, i);
+        }
+
+        // Insert attention check after 2nd delay staircase in first block
+        if (blockIdx === 0 && delayIdx === 1 && !attnInserted) {
+            attnInserted = true;
+            timeline.push({
+                type: jsPsychHtmlButtonResponse,
+                stimulus: `
+                    <div class="attention-box">
+                        Attenzione: questa è una prova di controllo.<br>
+                        Per favore, in questa prova seleziona l'opzione a sinistra.
+                    </div>`,
+                choices: ['Opzione a sinistra', 'Opzione a destra'],
+                data: { trial_type: 'attention_check' },
+                on_finish: function(data) {
+                    data.attention_correct = data.response === 0;
+                    attentionCheckCorrect = data.response === 0;
+                }
+            });
+        }
+    });
+});
+
+/* ---- 6j. DEBRIEF ---- */
+timeline.push({
+    type: jsPsychHtmlButtonResponse,
+    stimulus: `
+        <h2 style="text-align:center;">Debriefing</h2>
+        <p style="line-height:1.7;">
+            Grazie per aver partecipato a questo studio.
+        </p>
+        <p style="line-height:1.7;">
+            Lo scopo della ricerca è comprendere come le persone valutano lo sforzo
+            cognitivo nel tempo. In particolare, siamo interessati a capire se la
+            disponibilità a investire tempo in un'attività cambia a seconda che
+            l'attività sia percepita come doverosa o come desiderabile, e come
+            questa disponibilità varia al variare del ritardo temporale.
+        </p>
+        <p style="line-height:1.7;">
+            Il compito che hai appena svolto utilizzava una procedura adattativa
+            (staircase) per stimare il punto in cui consideri equivalenti dedicare
+            20 minuti subito o una certa quantità di minuti in futuro. Questo
+            punto è chiamato <em>punto di indifferenza</em>.
+        </p>
+        <p style="line-height:1.7;">
+            Se hai domande o commenti sullo studio, non esitare a contattare
+            il ricercatore responsabile.
+        </p>`,
+    choices: ['Procedi al download dei dati']
+});
+
+/* ---- 6k. DOWNLOAD SCREEN ---- */
+timeline.push({
+    type: jsPsychHtmlButtonResponse,
+    stimulus: function() {
+        // Generate downloads immediately when this trial loads
+        return `
+            <h2 style="text-align:center;">Dati Salvati</h2>
+            <p style="text-align:center; line-height:1.7;">
+                Grazie per aver partecipato. I tuoi dati sono stati salvati localmente.<br>
+                Clicca sui pulsanti sottostanti per scaricare i file.
+            </p>
+            <div class="download-section">
+                <button class="download-btn" id="dl-json">Scarica JSON</button>
+                <button class="download-btn" id="dl-csv">Scarica CSV</button>
+            </div>
+            <p class="small-text center-text">
+                ID Partecipante: <strong>${participantId}</strong><br>
+                Famiglia selezionata: <strong>${selectedFamilyId}</strong>
+            </p>`;
+    },
+    choices: [],
+    on_load: function() {
+        document.getElementById('dl-json').addEventListener('click', function() {
+            downloadJSON();
+        });
+        document.getElementById('dl-csv').addEventListener('click', function() {
+            downloadCSV();
+        });
+        // Also allow closing
+        var closeBtn = document.createElement('button');
+        closeBtn.className = 'custom-btn';
+        closeBtn.textContent = 'Chiudi';
+        closeBtn.style.marginTop = '20px';
+        closeBtn.addEventListener('click', function() {
+            jsPsych.endExperiment('Esperimento concluso. Grazie!');
+        });
+        var target = document.getElementById('jspsych-target') || document.body;
+        target.appendChild(closeBtn);
+    }
+});
+
+/* ------------------------------------------------------------------
+ *  7. START EXPERIMENT
+ * ------------------------------------------------------------------ */
+jsPsych.init({
+    timeline: timeline
+});
+</script>
+
+</body>
+</html>
